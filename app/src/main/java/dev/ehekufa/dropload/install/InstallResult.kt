@@ -67,11 +67,12 @@ class InstallResultReceiver : BroadcastReceiver() {
 
         if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
             // Fallback (non-Shizuku) path: the platform wants to show its own confirmation UI.
+            // PackageInstaller.EXTRA_INTENT is @hide, so the key is inlined.
             val action = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                intent.getParcelableExtra(PackageInstaller.EXTRA_INTENT, Intent::class.java)
+                intent.getParcelableExtra(EXTRA_INTENT, Intent::class.java)
             } else {
                 @Suppress("DEPRECATION")
-                intent.getParcelableExtra(PackageInstaller.EXTRA_INTENT)
+                intent.getParcelableExtra(EXTRA_INTENT)
             }
             if (action != null) {
                 InstallResults.userAction(token, action)
@@ -91,6 +92,7 @@ class InstallResultReceiver : BroadcastReceiver() {
 
     companion object {
         const val ACTION = "dev.ehekufa.dropload.INSTALL_RESULT"
+        private const val EXTRA_INTENT = "android.content.pm.extra.INTENT"
         const val EXTRA_TOKEN = "dev.ehekufa.dropload.extra.TOKEN"
 
         fun pendingIntent(context: Context, token: String): PendingIntent {
