@@ -74,19 +74,26 @@ jobs:
               return ""
 
           parts = []
-          sdk = read("sdk.log")
-          if sdk:
-              lines = [l for l in sdk.splitlines() if len(l) < 300]
-              parts.append("=== SDK step (tail) ===\n" + "\n".join(lines[-60:]))
-
           build = read("build.log")
           if build:
               lines = build.splitlines()
-              marks = [i for i, l in enumerate(lines) if l.startswith("e: ") or " error: " in l or "FAILURE:" in l]
-              if marks:
-                  start = max(0, marks[0] - 10)
-                  parts.append("=== build errors ===\n" + "\n".join(lines[start:start + 150]))
-              parts.append("=== build tail ===\n" + "\n".join(lines[-100:]))
+              errors = [l for l in lines if l.startswith("e: ")]
+              warnings = [l for l in lines if l.startswith("w: ")][:25]
+              fail_idx = [i for i, l in enumerate(lines) if "FAILURE:" in l]
+              fail_block = lines[fail_idx[0]:fail_idx[0] + 60] if fail_idx else []
+
+              if errors:
+                  parts.append("=== kotlin/javac errors ===\n" + "\n".join(errors[:150]))
+              if warnings:
+                  parts.append("=== compiler warnings ===\n" + "\n".join(warnings))
+              if fail_block:
+                  parts.append("=== gradle failure ===\n" + "\n".join(fail_block))
+              if not errors and not fail_block:
+                  parts.append("=== build tail ===\n" + "\n".join(lines[-60:]))
+          else:
+              sdk = read("sdk.log")
+              quiet = [l for l in sdk.splitlines() if len(l) < 300 and "Fetch remote repository" not in l]
+              parts.append("=== SDK step ===\n" + "\n".join(quiet[-40:]))
 
           msg = "\n\n".join(parts) or "no logs captured"
           msg = msg.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
