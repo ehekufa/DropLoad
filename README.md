@@ -8,6 +8,17 @@
   <b>APK / APKS / XAPK / ZIP → один тап → установлено</b>
 </p>
 
+[![Build](https://github.com/ehekufa/DropLoad/actions/workflows/build.yml/badge.svg)](https://github.com/ehekufa/DropLoad/actions/workflows/build.yml)
+
+## Скачать готовый APK
+
+Каждый пуш собирается на GitHub Actions, готовый файл выкладывается в релиз:
+
+**→ [app-debug.apk](https://github.com/ehekufa/DropLoad/releases/download/ci-latest/app-debug.apk)** (11 МБ, debug-подпись)
+
+Ставится на телефон как обычное приложение. Это debug-сборка: обновлять её можно только такой же
+debug-сборкой (или переустановкой), для публикации в магазине сделайте свой keystore и `assembleRelease`.
+
 ---
 
 ## Зачем
@@ -104,18 +115,33 @@ Root не нужен. Если Shizuku недоступен — остаётся
 ## Сборка
 
 ```bash
-# нужен JDK 17+ и Android SDK 36 (Android Studio Koala+/Meerkat+ подойдёт)
+# нужен JDK 17+ и Android SDK Platform 37 (android-37.0 / 37.1 / 37.2 — AGP выберет сам)
 ./gradlew :app:assembleDebug
 # результат: app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Или откройте папку проекта в Android Studio и нажмите Run.
+Или откройте папку проекта в Android Studio и нажмите Run. Либо ничего не собирайте локально:
+CI сделает это за вас (см. ниже).
 
 Стек: Kotlin, Jetpack Compose (Material 3), AGP 9.2, Gradle 9.5, Compose BOM 2026.05,
 `dev.rikka.shizuku:api/provider:13.1.5`, `org.lsposed.hiddenapibypass:6.2`.
 
 > `minifyEnabled` в release специально выключен: код активно работает через рефлексию и скрытые классы.
 > Включать R8 можно, но сначала проверьте `proguard-rules.pro` и протестируйте установку.
+
+---
+
+## CI (GitHub Actions)
+
+`.github/workflows/build.yml`:
+
+* JDK 21 + Android SDK (платформа API 37 ставится через `sdkmanager`, если её нет в образе);
+* `./gradlew :app:assembleDebug --stacktrace`;
+* APK уходит в артефакты запуска (30 дней) **и** в релиз-«катящийся» тег `ci-latest`;
+* при падении ошибки компилятора и хвост лога Gradle публикуются как аннотация к check-run —
+  их видно в UI и через API, не открывая полный лог.
+
+Триггеры: любой push, pull request, ручной запуск (`workflow_dispatch`).
 
 ---
 
