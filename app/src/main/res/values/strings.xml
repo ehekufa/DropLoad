@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DropLoad</string>
+    <string name="open_with_apk">Установить через DropLoad</string>
+    <string name="open_with_bundle">Установить пакет через DropLoad</string>
+</resources>
