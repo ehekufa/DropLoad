@@ -15,6 +15,8 @@ jobs:
     name: Assemble APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout
@@ -108,3 +110,21 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish APK to rolling release
+        if: success() && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          TAG="ci-latest"
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+            gh release edit "$TAG" --notes "Автоматическая debug-сборка из ветки ${GITHUB_REF_NAME} (${GITHUB_SHA:0:7})."
+          else
+            gh release create "$TAG" "$APK" \
+              --title "DropLoad — последняя сборка" \
+              --notes "Автоматическая debug-сборка из ветки ${GITHUB_REF_NAME} (${GITHUB_SHA:0:7})." \
+              --prerelease
+          fi
