@@ -45,7 +45,11 @@ jobs:
           echo "using $SDKMANAGER" | tee -a sdk.log
 
           yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
-          "$SDKMANAGER" --install "platforms;android-37" 2>&1 | tee -a sdk.log
+          # API 37 ships with minor levels (android-37.0 / .1 / .2); AGP resolves the exact one.
+          for pkg in "platforms;android-37.0" "platforms;android-37.2" "build-tools;37.0.0"; do
+            echo "--- installing $pkg"
+            "$SDKMANAGER" --install "$pkg" 2>&1 | tee -a sdk.log || echo "install of $pkg failed (continuing)"
+          done
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
