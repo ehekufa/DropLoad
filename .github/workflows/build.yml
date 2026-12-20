@@ -44,7 +44,7 @@ jobs:
           fi
           echo "using $SDKMANAGER" | tee -a sdk.log
 
-          yes | "$SDKMANAGER" --licenses 2>&1 | tee -a sdk.log > /dev/null || true
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
           "$SDKMANAGER" --install "platforms;android-37" 2>&1 | tee -a sdk.log
 
       - name: Set up Gradle
@@ -72,7 +72,8 @@ jobs:
           parts = []
           sdk = read("sdk.log")
           if sdk:
-              parts.append("=== SDK step (tail) ===\n" + "\n".join(sdk.splitlines()[-80:]))
+              lines = [l for l in sdk.splitlines() if len(l) < 300]
+              parts.append("=== SDK step (tail) ===\n" + "\n".join(lines[-60:]))
 
           build = read("build.log")
           if build:
