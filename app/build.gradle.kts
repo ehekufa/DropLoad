@@ -7,7 +7,8 @@ plugins {
 
 android {
     namespace = "dev.ehekufa.dropload"
-    compileSdk = 36
+    // androidx 2026.x requires API 37; targetSdk stays 36 (Android 16 behaviour).
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "dev.ehekufa.dropload"
